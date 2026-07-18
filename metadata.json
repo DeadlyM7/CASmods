@@ -1,0 +1,6 @@
+{
+  "name": "Resident Evil 4 Mod Hub",
+  "description": "منصة احترافية لمشاركة مودات وسكنات رزدنت ايفل 4 مع لوحة تحكم لإضافة وتعديل المودات والمستخدمين",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
