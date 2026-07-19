@@ -557,76 +557,146 @@ export default function AdminPanel({
                 <p className="text-sm px-4">{t.noModsFound}</p>
               </div>
             ) : (
-              <div className={`overflow-x-auto rounded-xl border ${
-                themeMode === "dark" ? "border-purple-950 bg-black/40" : "border-purple-100 bg-white shadow-sm"
-              }`}>
-                <table className={`w-full text-sm ${lang === "ar" ? "text-right" : "text-left"}`}>
-                  <thead className={`text-xs font-bold uppercase tracking-wider border-b ${
-                    themeMode === "dark" ? "bg-purple-950/30 text-purple-300 border-purple-950" : "bg-purple-50 text-purple-700 border-purple-100"
-                  }`}>
-                    <tr>
-                      <th className="py-3 px-4">{t.tableModName}</th>
-                      <th className="py-3 px-4">{t.tableCategory}</th>
-                      <th className="py-3 px-4">{t.tableVersion}</th>
-                      <th className="py-3 px-4">{t.tableSize}</th>
-                      <th className="py-3 px-4 text-center">{t.tableDownloads}</th>
-                      <th className="py-3 px-4 text-center">{t.tableActions}</th>
-                    </tr>
-                  </thead>
-                  <tbody className={`divide-y ${themeMode === "dark" ? "divide-purple-950/40" : "divide-purple-50"}`}>
-                    {filteredMods.map((mod) => (
-                      <tr key={mod.id} className={`transition ${
-                        themeMode === "dark" ? "hover:bg-purple-950/10 text-gray-300" : "hover:bg-purple-50 text-gray-800"
-                      }`}>
-                        <td className="py-3.5 px-4 font-bold">
-                          <div className="flex flex-col">
-                            <span className={themeMode === "dark" ? "text-white" : "text-gray-900"}>{mod.title}</span>
-                            <span className="text-[10px] text-purple-500/60 font-mono mt-0.5">{mod.id}</span>
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <span className={`px-2 py-0.5 rounded text-xs border ${
-                            themeMode === "dark" ? "bg-purple-900/10 border-purple-900/30 text-purple-300" : "bg-purple-50 border-purple-100 text-purple-700"
-                          }`}>
-                            {getCategoryLabel(mod.category)}
+              <div className="space-y-4">
+                {/* Mobile View: Stack of Cards */}
+                <div className="grid grid-cols-1 gap-4 md:hidden">
+                  {filteredMods.map((mod) => (
+                    <div 
+                      key={mod.id} 
+                      className={`p-4 rounded-xl border flex flex-col gap-3 transition ${
+                        themeMode === "dark" ? "bg-purple-950/10 border-purple-900/25 text-gray-300" : "bg-purple-50/40 border-purple-100 text-gray-800 shadow-sm"
+                      }`}
+                    >
+                      <div className="flex justify-between items-start gap-2">
+                        <div className="flex flex-col">
+                          <span className={`font-bold ${themeMode === "dark" ? "text-white" : "text-gray-900"}`}>{mod.title}</span>
+                          <span className="text-[10px] text-purple-500/60 font-mono mt-0.5">{mod.id}</span>
+                        </div>
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold shrink-0 border ${
+                          themeMode === "dark" ? "bg-purple-900/20 border-purple-900/40 text-purple-300" : "bg-purple-50 border-purple-100 text-purple-700"
+                        }`}>
+                          {getCategoryLabel(mod.category)}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 text-center text-xs py-2 border-y border-purple-500/10 font-medium">
+                        <div>
+                          <span className="block text-[9px] text-gray-400 font-bold mb-0.5">{t.tableVersion}</span>
+                          <span className="text-purple-500 text-[11px] font-bold">
+                            {mod.reVersion === "classic" && (lang === "ar" ? "كلاسيك" : "Classic")}
+                            {mod.reVersion === "remake" && (lang === "ar" ? "ريميك" : "Remake")}
+                            {mod.reVersion === "both" && (lang === "ar" ? "النسختين" : "Both")}
                           </span>
-                        </td>
-                        <td className="py-3.5 px-4 text-xs font-semibold">
-                          {mod.reVersion === "classic" && (lang === "ar" ? "RE4 الكلاسيكية" : "Classic RE4")}
-                          {mod.reVersion === "remake" && (lang === "ar" ? "RE4 الريميك" : "RE4 Remake")}
-                          {mod.reVersion === "both" && (lang === "ar" ? "النسختين معاً" : "Both Versions")}
-                        </td>
-                        <td className="py-3.5 px-4 font-mono text-xs">{mod.fileSize}</td>
-                        <td className="py-3.5 px-4 text-center font-mono text-xs font-bold text-amber-500">{mod.downloadsCount}</td>
-                        <td className="py-3.5 px-4">
-                          <div className="flex items-center justify-center gap-2">
-                            <button
-                              onClick={() => setEditingMod(mod)}
-                              className="text-amber-500 hover:text-amber-400 p-1.5 rounded border border-amber-500/20 bg-amber-500/5 text-xs font-bold transition flex items-center gap-1"
-                            >
-                              {t.actionEdit}
-                            </button>
-                            <button
-                              onClick={() => handleDeleteModClick(mod.id)}
-                              className="text-red-500 hover:text-red-400 p-1.5 rounded border border-red-500/20 bg-red-500/5 text-xs font-bold transition flex items-center gap-1"
-                            >
-                              {t.actionDelete}
-                            </button>
-                            <a
-                              href={mod.downloadUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-purple-500 hover:text-purple-600 p-1.5 rounded border border-purple-500/20 bg-purple-500/5 text-xs font-bold transition flex items-center justify-center"
-                              title="Link"
-                            >
-                              <ExternalLink className="h-3.5 w-3.5" />
-                            </a>
-                          </div>
-                        </td>
+                        </div>
+                        <div>
+                          <span className="block text-[9px] text-gray-400 font-bold mb-0.5">{t.tableSize}</span>
+                          <span className="font-mono text-purple-500 text-[11px] font-bold">{mod.fileSize}</span>
+                        </div>
+                        <div>
+                          <span className="block text-[9px] text-gray-400 font-bold mb-0.5">{lang === "ar" ? "تحميل" : "DLs"}</span>
+                          <span className="font-mono text-amber-500 text-[11px] font-bold">{mod.downloadsCount}</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-end gap-2 pt-1">
+                        <button
+                          onClick={() => setEditingMod(mod)}
+                          className="flex-1 py-2.5 rounded border border-amber-500/20 bg-amber-500/5 text-amber-500 text-xs font-bold transition flex items-center justify-center gap-1 active:scale-95"
+                        >
+                          {t.actionEdit}
+                        </button>
+                        <button
+                          onClick={() => handleDeleteModClick(mod.id)}
+                          className="flex-1 py-2.5 rounded border border-red-500/20 bg-red-500/5 text-red-500 text-xs font-bold transition flex items-center justify-center gap-1 active:scale-95"
+                        >
+                          {t.actionDelete}
+                        </button>
+                        <a
+                          href={mod.downloadUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-2.5 rounded border border-purple-500/20 bg-purple-500/5 text-purple-500 transition flex items-center justify-center active:scale-95"
+                          title="Download"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop View: Dense Table */}
+                <div className={`hidden md:block overflow-x-auto rounded-xl border ${
+                  themeMode === "dark" ? "border-purple-950 bg-black/40" : "border-purple-100 bg-white shadow-sm"
+                }`}>
+                  <table className={`w-full text-sm ${lang === "ar" ? "text-right" : "text-left"}`}>
+                    <thead className={`text-xs font-bold uppercase tracking-wider border-b ${
+                      themeMode === "dark" ? "bg-purple-950/30 text-purple-300 border-purple-950" : "bg-purple-50 text-purple-700 border-purple-100"
+                    }`}>
+                      <tr>
+                        <th className="py-3 px-4">{t.tableModName}</th>
+                        <th className="py-3 px-4">{t.tableCategory}</th>
+                        <th className="py-3 px-4">{t.tableVersion}</th>
+                        <th className="py-3 px-4">{t.tableSize}</th>
+                        <th className="py-3 px-4 text-center">{t.tableDownloads}</th>
+                        <th className="py-3 px-4 text-center">{t.tableActions}</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className={`divide-y ${themeMode === "dark" ? "divide-purple-950/40" : "divide-purple-50"}`}>
+                      {filteredMods.map((mod) => (
+                        <tr key={mod.id} className={`transition ${
+                          themeMode === "dark" ? "hover:bg-purple-950/10 text-gray-300" : "hover:bg-purple-50 text-gray-800"
+                        }`}>
+                          <td className="py-3.5 px-4 font-bold">
+                            <div className="flex flex-col">
+                              <span className={themeMode === "dark" ? "text-white" : "text-gray-900"}>{mod.title}</span>
+                              <span className="text-[10px] text-purple-500/60 font-mono mt-0.5">{mod.id}</span>
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span className={`px-2 py-0.5 rounded text-xs border ${
+                              themeMode === "dark" ? "bg-purple-900/10 border-purple-900/30 text-purple-300" : "bg-purple-50 border-purple-100 text-purple-700"
+                            }`}>
+                              {getCategoryLabel(mod.category)}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4 text-xs font-semibold">
+                            {mod.reVersion === "classic" && (lang === "ar" ? "RE4 الكلاسيكية" : "Classic RE4")}
+                            {mod.reVersion === "remake" && (lang === "ar" ? "RE4 الريميك" : "RE4 Remake")}
+                            {mod.reVersion === "both" && (lang === "ar" ? "النسختين معاً" : "Both Versions")}
+                          </td>
+                          <td className="py-3.5 px-4 font-mono text-xs">{mod.fileSize}</td>
+                          <td className="py-3.5 px-4 text-center font-mono text-xs font-bold text-amber-500">{mod.downloadsCount}</td>
+                          <td className="py-3.5 px-4">
+                            <div className="flex items-center justify-center gap-2">
+                              <button
+                                onClick={() => setEditingMod(mod)}
+                                className="text-amber-500 hover:text-amber-400 p-1.5 rounded border border-amber-500/20 bg-amber-500/5 text-xs font-bold transition flex items-center gap-1"
+                              >
+                                {t.actionEdit}
+                              </button>
+                              <button
+                                onClick={() => handleDeleteModClick(mod.id)}
+                                className="text-red-500 hover:text-red-400 p-1.5 rounded border border-red-500/20 bg-red-500/5 text-xs font-bold transition flex items-center gap-1"
+                              >
+                                {t.actionDelete}
+                              </button>
+                              <a
+                                href={mod.downloadUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-purple-500 hover:text-purple-600 p-1.5 rounded border border-purple-500/20 bg-purple-500/5 text-xs font-bold transition flex items-center justify-center"
+                                title="Link"
+                              >
+                                <ExternalLink className="h-3.5 w-3.5" />
+                              </a>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
           </div>
@@ -732,62 +802,115 @@ export default function AdminPanel({
                 <span>{t.usersListTitle}</span>
               </h3>
 
-              <div className={`overflow-x-auto rounded-xl border ${
-                themeMode === "dark" ? "border-purple-950 bg-black/40" : "border-purple-100 bg-white shadow-sm"
-              }`}>
-                <table className={`w-full text-xs ${lang === "ar" ? "text-right" : "text-left"}`}>
-                  <thead className={`border-b ${
-                    themeMode === "dark" ? "bg-purple-950/30 text-purple-300 border-purple-950" : "bg-purple-50 text-purple-700 border-purple-100"
-                  }`}>
-                    <tr>
-                      <th className="py-2.5 px-3.5">{t.displayNameCol}</th>
-                      <th className="py-2.5 px-3.5">{t.usernameCol}</th>
-                      <th className="py-2.5 px-3.5">{t.passwordCol}</th>
-                      <th className="py-2.5 px-3.5">{t.roleCol}</th>
-                      <th className="py-2.5 px-3.5 text-center">{t.tableActions}</th>
-                    </tr>
-                  </thead>
-                  <tbody className={`divide-y ${themeMode === "dark" ? "divide-purple-950/40" : "divide-purple-50"}`}>
-                    {usersList.map((user) => (
-                      <tr key={user.username} className={`transition ${
-                        themeMode === "dark" ? "hover:bg-purple-950/10 text-gray-300" : "hover:bg-purple-50 text-gray-800"
-                      }`}>
-                        <td className="py-3 px-3.5 font-bold">{user.displayName}</td>
-                        <td className="py-3 px-3.5 font-mono text-purple-500/75">{user.username}</td>
-                        <td className="py-3 px-3.5 font-mono opacity-80">
-                          {user.role === "admin" ? "••••••••" : (user.password || "••••••••")}
-                        </td>
-                        <td className="py-3 px-3.5">
+              <div className="space-y-4">
+                {/* Mobile View: User Profile Cards */}
+                <div className="grid grid-cols-1 gap-4 sm:hidden">
+                  {usersList.map((user) => (
+                    <div 
+                      key={user.username}
+                      className={`p-4 rounded-xl border flex flex-col gap-3 transition ${
+                        themeMode === "dark" ? "bg-purple-950/10 border-purple-900/25 text-gray-300" : "bg-purple-50/40 border-purple-100 text-gray-800 shadow-sm"
+                      }`}
+                    >
+                      <div className="flex justify-between items-center">
+                        <div className="flex flex-col">
+                          <span className={`font-bold ${themeMode === "dark" ? "text-white" : "text-gray-900"}`}>{user.displayName}</span>
+                          <span className="text-[10px] text-purple-500/60 font-mono mt-0.5">@{user.username}</span>
+                        </div>
+                        {user.role === "admin" ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/10 text-purple-300 border border-purple-500/20">
+                            <Shield className="h-3 w-3" />
+                            <span>{t.masterAccess}</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                            <span>{t.contributor}</span>
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex justify-between items-center pt-2 border-t border-purple-500/10">
+                        <div className="text-xs">
+                          <span className="text-gray-400 block text-[9px] uppercase font-bold">{t.passwordCol}</span>
+                          <span className="font-mono">{user.role === "admin" ? "••••••••" : (user.password || "••••••••")}</span>
+                        </div>
+                        
+                        <div>
                           {user.role === "admin" ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/10 text-purple-300 border border-purple-500/20">
-                              <Shield className="h-3 w-3" />
-                              <span>{t.masterAccess}</span>
-                            </span>
+                            <span className="text-[10px] opacity-40">{t.unDeletable}</span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
-                              <span>{t.contributor}</span>
-                            </span>
+                            <button
+                              onClick={() => handleDeleteUserClick(user.username)}
+                              className="text-red-500 hover:text-red-400 p-2 rounded hover:bg-red-500/10 border border-red-500/10 transition active:scale-95"
+                              title={t.deleteUserTooltip}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
                           )}
-                        </td>
-                        <td className="py-3 px-3.5">
-                          <div className="flex items-center justify-center">
-                            {user.role === "admin" ? (
-                              <span className="text-[10px] opacity-50">{t.unDeletable}</span>
-                            ) : (
-                              <button
-                                onClick={() => handleDeleteUserClick(user.username)}
-                                className="text-red-500 hover:text-red-400 p-1.5 rounded hover:bg-red-500/10 border border-red-500/10 transition"
-                                title={t.deleteUserTooltip}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            )}
-                          </div>
-                        </td>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop View: Clean Grid Table */}
+                <div className={`hidden sm:block overflow-x-auto rounded-xl border ${
+                  themeMode === "dark" ? "border-purple-950 bg-black/40" : "border-purple-100 bg-white shadow-sm"
+                }`}>
+                  <table className={`w-full text-xs ${lang === "ar" ? "text-right" : "text-left"}`}>
+                    <thead className={`border-b ${
+                      themeMode === "dark" ? "bg-purple-950/30 text-purple-300 border-purple-950" : "bg-purple-50 text-purple-700 border-purple-100"
+                    }`}>
+                      <tr>
+                        <th className="py-2.5 px-3.5">{t.displayNameCol}</th>
+                        <th className="py-2.5 px-3.5">{t.usernameCol}</th>
+                        <th className="py-2.5 px-3.5">{t.passwordCol}</th>
+                        <th className="py-2.5 px-3.5">{t.roleCol}</th>
+                        <th className="py-2.5 px-3.5 text-center">{t.tableActions}</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className={`divide-y ${themeMode === "dark" ? "divide-purple-950/40" : "divide-purple-50"}`}>
+                      {usersList.map((user) => (
+                        <tr key={user.username} className={`transition ${
+                          themeMode === "dark" ? "hover:bg-purple-950/10 text-gray-300" : "hover:bg-purple-50 text-gray-800"
+                        }`}>
+                          <td className="py-3 px-3.5 font-bold">{user.displayName}</td>
+                          <td className="py-3 px-3.5 font-mono text-purple-500/75">{user.username}</td>
+                          <td className="py-3 px-3.5 font-mono opacity-80">
+                            {user.role === "admin" ? "••••••••" : (user.password || "••••••••")}
+                          </td>
+                          <td className="py-3 px-3.5">
+                            {user.role === "admin" ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/10 text-purple-300 border border-purple-500/20">
+                                <Shield className="h-3 w-3" />
+                                <span>{t.masterAccess}</span>
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                                <span>{t.contributor}</span>
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3 px-3.5">
+                            <div className="flex items-center justify-center">
+                              {user.role === "admin" ? (
+                                <span className="text-[10px] opacity-50">{t.unDeletable}</span>
+                              ) : (
+                                <button
+                                  onClick={() => handleDeleteUserClick(user.username)}
+                                  className="text-red-500 hover:text-red-400 p-1.5 rounded hover:bg-red-500/10 border border-red-500/10 transition"
+                                  title={t.deleteUserTooltip}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
 

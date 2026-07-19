@@ -72,9 +72,23 @@ export default function App() {
         if (res.ok) {
           const data = await res.json();
           setMods(data);
+          localStorage.setItem("re4_mods_db_fallback", JSON.stringify(data));
+        } else {
+          throw new Error("Failed to fetch mods from server");
         }
       } catch (e) {
-        console.error("Failed to fetch mods", e);
+        console.warn("Using local storage fallback for mods", e);
+        const fallback = localStorage.getItem("re4_mods_db_fallback");
+        if (fallback) {
+          try {
+            setMods(JSON.parse(fallback));
+          } catch (_) {
+            setMods(INITIAL_MODS);
+          }
+        } else {
+          setMods(INITIAL_MODS);
+          localStorage.setItem("re4_mods_db_fallback", JSON.stringify(INITIAL_MODS));
+        }
       }
     };
     fetchMods();
@@ -86,9 +100,31 @@ export default function App() {
         if (res.ok) {
           const data = await res.json();
           setRatings(data);
+          localStorage.setItem("re4_ratings_fallback", JSON.stringify(data));
+        } else {
+          throw new Error("Failed to fetch ratings from server");
         }
       } catch (e) {
-        console.error("Failed to fetch ratings", e);
+        console.warn("Using local storage fallback for ratings", e);
+        const fallback = localStorage.getItem("re4_ratings_fallback");
+        if (fallback) {
+          try {
+            setRatings(JSON.parse(fallback));
+          } catch (_) {
+            setRatings({});
+          }
+        } else {
+          const initialRatings: Record<string, { average: number; count: number }> = {
+            "re4-hd-project": { average: 5.0, count: 125 },
+            "leon-re2-jacket": { average: 4.8, count: 64 },
+            "classic-laser-sight": { average: 4.9, count: 182 },
+            "ada-classic-dress": { average: 4.7, count: 91 },
+            "re4-unlocked-savegame": { average: 4.9, count: 215 },
+            "original-soundtrack-mod": { average: 4.6, count: 73 }
+          };
+          setRatings(initialRatings);
+          localStorage.setItem("re4_ratings_fallback", JSON.stringify(initialRatings));
+        }
       }
     };
     fetchRatings();
@@ -195,8 +231,17 @@ export default function App() {
       triggerTypewriterNotice();
       return true;
     } catch (e) {
-      console.error("Failed to add user", e);
-      return false;
+      console.warn("Failed to add user on server, applying locally for static mode", e);
+      const newUser = {
+        username,
+        displayName,
+        role,
+        password: password || "user123",
+        createdAt: new Date().toISOString().split("T")[0]
+      };
+      setUsers((prev) => [...prev, newUser]);
+      triggerTypewriterNotice();
+      return true;
     }
   };
 
@@ -212,9 +257,13 @@ export default function App() {
       if (response.ok) {
         setUsers((prev) => prev.filter((u) => u.username !== username));
         triggerTypewriterNotice();
+      } else {
+        throw new Error("API delete failed");
       }
     } catch (e) {
-      console.error("Failed to delete user", e);
+      console.warn("Failed to delete user on server, applying locally", e);
+      setUsers((prev) => prev.filter((u) => u.username !== username));
+      triggerTypewriterNotice();
     }
   };
 
@@ -232,9 +281,13 @@ export default function App() {
       if (response.ok) {
         setDiscordWebhookUrl(url);
         triggerTypewriterNotice();
+      } else {
+        throw new Error("API save webhook failed");
       }
     } catch (e) {
-      console.error("Failed to save webhook", e);
+      console.warn("Failed to save webhook on server, applying locally", e);
+      setDiscordWebhookUrl(url);
+      triggerTypewriterNotice();
     }
   };
 
@@ -333,9 +386,25 @@ export default function App() {
         setMods((prev) => [newMod, ...prev]);
         triggerTypewriterNotice();
         sendDiscordNotification("add", newMod);
+      } else {
+        throw new Error("API add mod failed");
       }
     } catch (e) {
-      console.error("Failed to add mod", e);
+      console.warn("Failed to add mod on server, applying locally for static mode", e);
+      const newMod: ModItem = {
+        ...newModPayload,
+        id: `mod-${Date.now()}`,
+        downloadsCount: Math.floor(Math.random() * 20) + 1,
+        createdAt: new Date().toISOString().split("T")[0],
+        uploaderName: currentUser ? currentUser.displayName : "عضو مجهول"
+      };
+      setMods((prev) => {
+        const updated = [newMod, ...prev];
+        localStorage.setItem("re4_mods_db_fallback", JSON.stringify(updated));
+        return updated;
+      });
+      triggerTypewriterNotice();
+      sendDiscordNotification("add", newMod);
     }
   };
 
@@ -356,9 +425,18 @@ export default function App() {
         setMods((prev) => prev.map((m) => (m.id === data.id ? data : m)));
         triggerTypewriterNotice();
         sendDiscordNotification("update", data);
+      } else {
+        throw new Error("API update mod failed");
       }
     } catch (e) {
-      console.error("Failed to update mod", e);
+      console.warn("Failed to update mod on server, applying locally for static mode", e);
+      setMods((prev) => {
+        const updated = prev.map((m) => (m.id === updatedMod.id ? updatedMod : m));
+        localStorage.setItem("re4_mods_db_fallback", JSON.stringify(updated));
+        return updated;
+      });
+      triggerTypewriterNotice();
+      sendDiscordNotification("update", updatedMod);
     }
   };
 
@@ -379,9 +457,20 @@ export default function App() {
         if (targetMod) {
           sendDiscordNotification("delete", targetMod);
         }
+      } else {
+        throw new Error("API delete mod failed");
       }
     } catch (e) {
-      console.error("Failed to delete mod", e);
+      console.warn("Failed to delete mod on server, applying locally for static mode", e);
+      setMods((prev) => {
+        const updated = prev.filter((m) => m.id !== id);
+        localStorage.setItem("re4_mods_db_fallback", JSON.stringify(updated));
+        return updated;
+      });
+      triggerTypewriterNotice();
+      if (targetMod) {
+        sendDiscordNotification("delete", targetMod);
+      }
     }
   };
 
@@ -414,9 +503,37 @@ export default function App() {
           }
         }));
         triggerTypewriterNotice();
+      } else {
+        throw new Error("API rate mod failed");
       }
     } catch (e) {
-      console.error("Failed to rate mod", e);
+      console.warn("Failed to rate mod on server, applying locally for static mode", e);
+      setRatings((prev) => {
+        const current = prev[modId] || { average: 0, count: 0 };
+        let newCount = current.count;
+        let newAverage = current.average;
+
+        if (oldRating) {
+          const totalSum = current.average * current.count - oldRating + stars;
+          newAverage = Math.round((totalSum / current.count) * 10) / 10;
+        } else {
+          newCount += 1;
+          const totalSum = current.average * current.count + stars;
+          newAverage = Math.round((totalSum / newCount) * 10) / 10;
+        }
+
+        const updated = {
+          ...prev,
+          [modId]: {
+            average: newAverage,
+            count: newCount,
+            userRated: stars
+          }
+        };
+        localStorage.setItem("re4_ratings_fallback", JSON.stringify(updated));
+        return updated;
+      });
+      triggerTypewriterNotice();
     }
   };
   // Filter Catalog logic

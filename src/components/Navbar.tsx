@@ -154,7 +154,7 @@ export default function Navbar({
                       <User className="h-3.5 w-3.5 text-purple-500" />
                     )}
                   </div>
-                  <div className="flex flex-col text-right">
+                  <div className="hidden sm:flex flex-col text-right">
                     <span className={`text-xs font-bold ${themeMode === "dark" ? "text-white" : "text-gray-900"}`}>
                       {currentUser.displayName}
                     </span>

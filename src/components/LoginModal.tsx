@@ -63,8 +63,27 @@ export default function LoginModal({
       setUsername("");
       setPassword("");
     } catch (err) {
-      console.error("Login error:", err);
-      setError(lang === "ar" ? "فشل الاتصال بالخادم." : "Connection to server failed.");
+      console.warn("Login failed via API server, trying static client-side fallback:", err);
+      const lowerUser = username.trim().toLowerCase();
+      // Match admin credentials: DeadlyM7 / Deadly0076$
+      if (lowerUser === "deadlym7" && password === "Deadly0076$") {
+        onLoginSuccess("DeadlyM7", "المشرف العام", "admin", "mock-static-token-deadlym7");
+        onClose();
+        setUsername("");
+        setPassword("");
+        setIsLoading(false);
+        return;
+      }
+      // Match uploader credentials
+      if (lowerUser === "uploader" && password === "uploader123") {
+        onLoginSuccess("uploader", "مساهم تجريبي", "uploader", "mock-static-token-uploader");
+        onClose();
+        setUsername("");
+        setPassword("");
+        setIsLoading(false);
+        return;
+      }
+      setError(lang === "ar" ? "اسم المستخدم أو كلمة المرور غير صحيحة، أو تعذر الاتصال بالخادم." : "Invalid credentials or server is offline.");
     } finally {
       setIsLoading(false);
     }
